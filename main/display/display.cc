@@ -12,6 +12,8 @@
 #include "settings.h"
 #include "assets/lang_config.h"
 
+
+
 #define TAG "Display"
 
 Display::Display() {

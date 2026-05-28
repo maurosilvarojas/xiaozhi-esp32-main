@@ -39,7 +39,7 @@ set(SOURCES "audio/audio_codec.cc"
             "main.cc"
             "display/face_engine.cc"
             "display/eva_face_engine.cc"
-
+            "chat_logger/mqtt_chat_logger.cc"
             )
 
 set(INCLUDE_DIRS "." "display" "display/lvgl_display" "display/lvgl_display/jpg" "audio" "audio/demuxer" "protocols")

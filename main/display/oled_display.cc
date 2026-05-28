@@ -12,6 +12,7 @@
 #include <font_awesome.h>
 
 #include "eva_face_engine.h"
+#include "chat_logger/mqtt_chat_logger.h"
 
 #define TAG "OledDisplay"
 
@@ -54,6 +55,8 @@ void OledDisplay::SetStatus(const char* status) {
 // ======================================================
 
 void OledDisplay::SetupUI_128x64() {
+
+    
 
     if (!lvgl_port_lock(1000)) {
         ESP_LOGE(TAG, "LVGL LOCK FAILED");
@@ -354,7 +357,49 @@ void OledDisplay::SetChatMessage(
     const char* role,
     const char* content) {
 
-    // EVA UI DOES NOT USE CHAT LABELS
+    if (!role || !content) {
+        return;
+    }
+
+    ESP_LOGI(
+        TAG,
+        "CHAT [%s]: %s",
+        role,
+        content
+    );
+
+    std::string role_str(role);
+
+    std::transform(
+        role_str.begin(),
+        role_str.end(),
+        role_str.begin(),
+        ::tolower
+    );
+
+    // =========================================
+    // STUDENT MESSAGE
+    // =========================================
+
+    if (role_str == "user" ||
+        role_str == "student") {
+        
+         ESP_LOGI(TAG, "PUBLICANDO STUDENT MQTT");
+        MqttChatLogger::Instance()
+            .PublishStudentMessage(content);
+    }
+
+    // =========================================
+    // TEACHER / ASSISTANT MESSAGE
+    // =========================================
+
+    else if (role_str == "assistant" ||
+             role_str == "teacher") {
+
+         ESP_LOGI(TAG, "PUBLICANDO TEACHER MQTT");
+        MqttChatLogger::Instance()
+            .PublishTeacherMessage(content);
+    }
 }
 
 // ======================================================

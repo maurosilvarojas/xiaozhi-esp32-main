@@ -4,6 +4,7 @@
 #include "system_info.h"
 #include "audio_codec.h"
 #include "mqtt_protocol.h"
+#include "chat_logger/mqtt_chat_logger.h"
 #include "websocket_protocol.h"
 #include "assets/lang_config.h"
 #include "mcp_server.h"
@@ -157,6 +158,7 @@ void Application::Initialize() {
 
     // Start network asynchronously
     board.StartNetwork();
+    MqttChatLogger::Instance().Init();
 
     // Update the status bar immediately to show the network state
     display->UpdateStatusBar(true);
@@ -270,12 +272,23 @@ void Application::HandleNetworkConnectedEvent() {
             return;
         }
 
+        // xTaskCreate([](void* arg) {
+        //     Application* app = static_cast<Application*>(arg);
+        //     app->ActivationTask();
+        //     app->activation_task_handle_ = nullptr;
+        //     vTaskDelete(NULL);
+        // }, "activation", 4096 * 2, this, 2, &activation_task_handle_);
+
         xTaskCreate([](void* arg) {
-            Application* app = static_cast<Application*>(arg);
-            app->ActivationTask();
-            app->activation_task_handle_ = nullptr;
-            vTaskDelete(NULL);
-        }, "activation", 4096 * 2, this, 2, &activation_task_handle_);
+
+    vTaskDelay(pdMS_TO_TICKS(3000)); // ESPERA 3 SEGUNDOS
+
+    Application* app = static_cast<Application*>(arg);
+    app->ActivationTask();
+    app->activation_task_handle_ = nullptr;
+    vTaskDelete(NULL);
+
+}, "activation", 4096 * 2, this, 2, &activation_task_handle_);
     }
 
     // Update the status bar immediately to show the network state
